@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>雙手打怪遊戲架構</title>
+<meta name="claude:search" content="嵌入式專題的系統架構圖。左手比數字選怪物，右手畫手勢選招式，由 Raspberry Pi 5 辨識並執行遊戲，ESP32 經 Wi-Fi 接收玩家狀態並以燈環顯示血量與魔量。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17121f);--ink:light-dark(#1f1630,#f3eefa);--soft:light-dark(#5b5169,#b9aecb);--line:light-dark(#d8d1e2,#443a55);--pi:light-dark(#efeaf6,#251d32);--left:light-dark(#1d5fd1,#2f6fdc);--right:light-dark(#c9372a,#cf4335);--game:#ffcf33;--gink:#1f1630}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+section{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1200px)/2))}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.15;font-weight:900;margin:0 0 14px}
+h1 span{display:inline-block}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.25;font-weight:900;margin:0 0 8px}
+h3{font-size:19px;line-height:1.4;margin:0 0 6px}
+p{margin:0 0 12px;max-width:42em}
+.hero{display:grid;gap:24px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr}.map{grid-column:2;grid-row:1/3}}
+.scene{display:block;width:100%;height:auto;border-radius:10px}
+ol{margin:18px 0 0;padding-left:1.4em}li{margin-bottom:8px}
+/* 架構圖 */
+.map{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(10px,2vw,24px);align-content:start}
+.map>*,.pi>*{text-align:center}
+.box{border-radius:8px;padding:12px 10px;line-height:1.45;font-size:15px;display:flex;flex-direction:column;justify-content:center}
+.box b{display:block;font-size:clamp(16px,2vw,19px);line-height:1.35}
+.l{background:var(--left);color:#fff}.r{background:var(--right);color:#fff}
+.hand{background:none;border:2px solid}.hand.l{color:var(--ink);border-color:var(--left)}.hand.r{color:var(--ink);border-color:var(--right)}
+.wide{grid-column:1/-1}
+.cmd{background:var(--ink);color:var(--bg)}.gm{background:var(--game);color:var(--gink)}
+.out{border:2px solid var(--ink)}
+.arr{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:8px;align-items:center;min-height:58px;font-size:14px;line-height:1.35;color:var(--ink)}
+.arr span{grid-column:3;text-align:left}
+.arr i{grid-column:2;grid-row:1;align-self:stretch;position:relative;color:var(--c,var(--ink))}
+.arr i::before{content:"";position:absolute;left:7.5px;top:3px;bottom:12px;width:3px;background:currentColor}
+.arr i::after{content:"";position:absolute;left:2px;bottom:3px;border:7px solid transparent;border-top:10px solid currentColor;border-bottom:0}
+.al{--c:var(--left)}.ar{--c:var(--right)}
+.pi{grid-column:1/-1;display:grid;grid-template-columns:subgrid;background:var(--pi);border-radius:12px;padding:12px;margin-inline:-12px}
+.pi>h3{grid-column:1/-1;margin:0 0 10px}
+@media(max-width:600px){.pi{margin-inline:-8px;padding:10px 8px}.arr{grid-template-columns:18px minmax(0,1fr);padding-left:8px}.arr span{grid-column:2}.arr i{grid-column:1}.arr.wide{padding-left:calc(50% - 9px)}}
+.tall{grid-row:span 3}
+.shows{list-style:none;margin:10px auto 0;padding:0;text-align:left}.shows li{margin:0;padding:3px 0}
+.ring{flex-direction:row;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.ring b{flex-basis:100%}.ring svg{width:84px;height:84px;flex:none}
+</style>
+</head>
+<body>
+<section class="hero">
+  <header>
+    <h1><span>左手選怪物，</span><span>右手放招式</span></h1>
+    <p>兩隻手的訊號分別進到 Raspberry Pi 5，各由一個模型辨識，再合成一筆攻擊指令交給遊戲。遊戲把玩家的血量與魔量傳給 ESP32，用燈環顯示。</p>
+  </header>
+
+  <figure class="map" role="group" aria-label="系統架構圖：左手經相機、右手經 Nano 33，進入 Raspberry Pi 5 辨識後合成攻擊指令交給遊戲。遊戲畫面經 HDMI 送到螢幕，血量與魔量經 Wi-Fi 送到 ESP32，由燈環顯示">
+    <div class="box hand l"><b>左手</b>比數字，例如 1、2、6、9</div>
+    <div class="box hand r"><b>右手</b>畫軌跡，例如 O、X、V</div>
+    <div class="arr al"><i></i><span>拍攝</span></div>
+    <div class="arr ar"><i></i><span>手持移動</span></div>
+    <div class="box l"><b>相機</b>擷取左手畫面</div>
+    <div class="box r"><b>Nano 33</b>讀取 6 軸感測器</div>
+    <div class="arr al"><i></i><span>USB<br>影像</span></div>
+    <div class="arr ar"><i></i><span>藍芽<br>加速度與角速度</span></div>
+    <div class="pi">
+      <h3>Raspberry Pi 5</h3>
+      <div class="box l"><b>固定框裁切</b>只取框內的影像</div>
+      <div class="box r tall"><b>右手手勢模型</b>6 軸序列 → 手勢</div>
+      <div class="arr al"><i></i><span>框內影像</span></div>
+      <div class="box l"><b>左手數字模型</b>小模型，框內影像 → 數字</div>
+      <div class="arr al"><i></i><span>數字<br>例如 6</span></div>
+      <div class="arr ar"><i></i><span>手勢<br>例如 O</span></div>
+      <div class="box cmd wide"><b>指令合成</b>把同一時間的數字與手勢配成一次攻擊</div>
+      <div class="arr wide"><i></i><span>辨識結果與攻擊指令<br>例如打 6 號，用 O 招式</span></div>
+      <div class="box gm wide"><b>遊戲</b>場景、有編號的怪物、玩家血量與魔量</div>
+    </div>
+    <div class="arr"><i></i><span>HDMI<br>遊戲畫面與辨識結果</span></div>
+    <div class="arr"><i></i><span>Wi-Fi<br>血量與魔量</span></div>
+    <div class="box out tall"><b>螢幕</b><ul class="shows"><li>場景、怪物與招式</li><li>左手辨識結果，例如 6</li><li>右手辨識結果，例如 O</li></ul></div>
+    <div class="box out"><b>ESP32</b>控制燈環</div>
+    <div class="arr"><i></i><span>杜邦線<br>燈號控制</span></div>
+    <div class="box out ring"><b>燈環</b><span>左半圈<br>血量</span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="42.2" cy="89.2" r="6" fill="#e0457b"/><circle cx="27.8" cy="83.3" r="6" fill="#e0457b"/><circle cx="16.7" cy="72.2" r="6" fill="#e0457b"/><circle cx="10.8" cy="57.8" r="6" fill="#e0457b"/><circle cx="10.8" cy="42.2" r="6" fill="#e0457b"/><circle cx="16.7" cy="27.8" r="6" fill="#e0457b"/><circle cx="27.8" cy="16.7" r="6" fill="#e0457b" opacity=".25"/><circle cx="42.2" cy="10.8" r="6" fill="#e0457b" opacity=".25"/><circle cx="57.8" cy="10.8" r="6" fill="#8f6bff" opacity=".25"/><circle cx="72.2" cy="16.7" r="6" fill="#8f6bff" opacity=".25"/><circle cx="83.3" cy="27.8" r="6" fill="#8f6bff" opacity=".25"/><circle cx="89.2" cy="42.2" r="6" fill="#8f6bff" opacity=".25"/><circle cx="89.2" cy="57.8" r="6" fill="#8f6bff"/><circle cx="83.3" cy="72.2" r="6" fill="#8f6bff"/><circle cx="72.2" cy="83.3" r="6" fill="#8f6bff"/><circle cx="57.8" cy="89.2" r="6" fill="#8f6bff"/></svg><span>右半圈<br>魔量</span></div>
+  </figure>
+
+  <div>
+    <svg class="scene" viewBox="0 0 480 270" role="img" aria-label="遊戲畫面示意：四隻怪物編號 1、2、6、9，其中 6 號被選為目標">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3f94"/><stop offset="1" stop-color="#f08a6b"/></linearGradient>
+        <symbol id="mon" viewBox="0 0 90 90">
+          <path d="M20 26 12 6l20 12zM70 26 78 6 58 18z" fill="#fff3d6"/>
+          <path d="M8 84C4 40 18 14 45 14s41 26 37 70l-12-8-12 8-13-8-13 8-12-8z" fill="currentColor"/>
+          <path d="M62 18c16 10 23 34 20 66l-12-8-6 4c8-22 8-44-2-62z" fill="#1f1630" opacity=".22"/>
+          <circle cx="33" cy="38" r="8" fill="#fff"/><circle cx="57" cy="38" r="8" fill="#fff"/>
+          <circle cx="31" cy="40" r="4" fill="#1f1630"/><circle cx="55" cy="40" r="4" fill="#1f1630"/>
+        </symbol>
+      </defs>
+      <path fill="url(#sky)" d="M0 0h480v270H0z"/>
+      <circle cx="392" cy="62" r="30" fill="#ffdf9a"/>
+      <path d="M0 160 70 100l60 44 80-70 90 80 70-46 110 66v90H0z" fill="#7a4c91"/>
+      <path d="M0 190c90-30 170-22 250-8s160 10 230-8v96H0z" fill="#3e2a63"/>
+      <path d="M0 228c120-18 330-18 480 0v42H0z" fill="#2a1c47"/>
+      <use href="#mon" x="22" y="136" width="86" height="86" color="#3f9fd8"/>
+      <use href="#mon" x="132" y="150" width="86" height="86" color="#e58b2e"/>
+      <use href="#mon" x="250" y="128" width="104" height="104" color="#d8483b"/>
+      <use href="#mon" x="378" y="146" width="86" height="86" color="#47a886"/>
+      <circle cx="302" cy="180" r="66" fill="none" stroke="#ffcf33" stroke-width="7"/>
+      <g fill="#fff" font-family="Noto Sans TC,sans-serif" font-weight="900" font-size="24" text-anchor="middle"><text x="65" y="206">1</text><text x="175" y="220">2</text><text x="302" y="212" font-size="30">6</text><text x="421" y="216">9</text></g>
+      <text x="18" y="36" fill="#fff" font-family="Noto Sans TC,sans-serif" font-weight="700" font-size="17">左手 6，右手 O</text>
+    </svg>
+    <ol>
+      <li>左手在固定框內比 6，Pi 只把框內的影像交給左手模型，辨識出 6。</li>
+      <li>右手畫一個圈，Nano 33 把這段 6 軸資料傳到 Pi，右手模型辨識出 O。</li>
+      <li>指令合成把兩個結果配成一筆攻擊。</li>
+      <li>遊戲對 6 號怪物放出 O 對應的招式，螢幕同時顯示兩隻手的辨識結果。</li>
+      <li>遊戲把最新的血量與魔量傳給 ESP32，燈環跟著更新。</li>
+    </ol>
+  </div>
+</section>
+</body>
+</html>
