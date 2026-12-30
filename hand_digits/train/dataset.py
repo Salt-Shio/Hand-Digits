@@ -6,17 +6,8 @@ from torch.utils.data import Dataset, get_worker_info
 
 from hand_digits.data.augment import augmented_view
 from hand_digits.data.samples import load_samples, photo_path
-from hand_digits.data.views import read_photo, render_view
+from hand_digits.data.views import normalize, read_photo, render_view
 from hand_digits.gestures import class_indices
-
-IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], np.float32)
-IMAGENET_STD = np.array([0.229, 0.224, 0.225], np.float32)
-
-
-def to_tensor(view):
-    """RGB uint8 (H, W, 3) 轉成 ImageNet 正規化後的 float tensor (3, H, W)。"""
-    image = (view.astype(np.float32) / 255 - IMAGENET_MEAN) / IMAGENET_STD
-    return torch.from_numpy(np.ascontiguousarray(image.transpose(2, 0, 1)))
 
 
 class HandDataset(Dataset):
@@ -40,7 +31,7 @@ class HandDataset(Dataset):
         return render_view(image, center, side, size)
 
     def __getitem__(self, index):
-        return to_tensor(self.view(index)), int(self.labels[index])
+        return torch.from_numpy(normalize(self.view(index))), int(self.labels[index])
 
 
 def seed_worker(worker_id):

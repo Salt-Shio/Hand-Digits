@@ -3,6 +3,14 @@ import cv2
 import numpy as np
 
 VIEW_SIZE = 192
+IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], np.float32)
+IMAGENET_STD = np.array([0.229, 0.224, 0.225], np.float32)
+
+
+def normalize(view):
+    """RGB uint8 (H, W, 3) 轉成模型輸入：ImageNet 正規化的 float32 (3, H, W)。"""
+    image = (view.astype(np.float32) / 255 - IMAGENET_MEAN) / IMAGENET_STD
+    return np.ascontiguousarray(image.transpose(2, 0, 1))
 
 
 def read_photo(path):
