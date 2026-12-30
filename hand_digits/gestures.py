@@ -11,7 +11,6 @@ HAGRID_TO_DIGIT = {
     "call": 6,
     "thumb_index": 7,
     "three2": 8,
-    "three_gun": 8,
 }
 NO_GESTURE_CLASS = "no_gesture"
 HAGRID_CLASSES = (*HAGRID_TO_DIGIT, NO_GESTURE_CLASS)

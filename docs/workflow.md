@@ -67,11 +67,14 @@ record 的固定段落，量過好幾次就一次一個 `##`，由舊到新：
 
 | 資料夾 | 放什麼 | 進 git |
 |---|---|---|
-| `left_hand/` | 程式：下載、前處理、訓練、評估、部署 | 是 |
+| `hand_digits/` | 程式。共用的放這層，例如類別對應 `gestures.py` | 是 |
+| `hand_digits/data/` | 資料：下載、整理樣本清單、從照片裁視窗、資料增強、預覽 | 是 |
+| `eda/` | 看資料用的 notebook，呼叫 `hand_digits` 的函式，不另外寫一套 | 是 |
 | `data/hagrid/` | `download.py` 下載的 HaGRIDv2 照片和標註 | 否 |
-| `data/crops/` | `prepare.py` 產生的裁切 | 否 |
+| `data/samples/` | `prepare.py` 產生的樣本清單：照片路徑、視窗中心與邊長、標籤。不存像素 | 否 |
 | `runs/` | 訓練和評估的輸出，一次執行一個資料夾，裡面存一份當次的設定 | 否 |
 
-- 執行環境：conda 環境 `yolo`（`D:\miniconda3\envs\yolo\python.exe`）。
-- 從專案根目錄執行，例如 `python left_hand/prepare.py`。
+- 訓練、部署等功能做到時，再在 `hand_digits/` 底下各開一個資料夾。
+- 執行環境：conda 環境 `yolo`（`D:\miniconda3\envs\yolo\python.exe`）。notebook 的 kernel 也選它。
+- 從專案根目錄用 `-m` 執行，例如 `python -m hand_digits.data.prepare`。
 - `data/`、`runs/` 不進 git，要留的數字一定寫進 record。

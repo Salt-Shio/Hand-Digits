@@ -2,19 +2,19 @@
 
 每類先取 --per-class 張，val 與 test 若不足 --min-eval 張再從官方切分補足。
 
-用法：python left_hand/download.py [--per-class 3000] [--min-eval 300]
+用法：python -m hand_digits.data.download [--per-class 3000] [--min-eval 300]
 """
 import argparse
 import json
 from pathlib import Path, PurePosixPath
 
-from gestures import HAGRID_CLASSES
-from remote_zip import download_entries, list_entries
+from hand_digits.data.remote_zip import download_entries, list_entries
+from hand_digits.gestures import HAGRID_CLASSES
 
 BASE_URL = "https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/hagrid_v2"
 IMAGES_URL = f"{BASE_URL}/hagridv2_512.zip"
 ANNOTATIONS_URL = f"{BASE_URL}/annotations_with_landmarks/annotations.zip"
-DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "hagrid"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "hagrid"
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
 
 
