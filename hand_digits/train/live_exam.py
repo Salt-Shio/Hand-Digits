@@ -16,12 +16,12 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
-from hand_digits.gestures import CLASS_NAMES
+from hand_digits.gestures import CLASS_NAMES, NONE_LABEL, class_indices
 
 ROOT = Path(__file__).resolve().parents[2]
 LIVE_DIR = ROOT / "data" / "live"
 
-# 考題：{名稱: {數字: [(起始幀, 結束幀), ...]}}，結束幀不含
+# 考題：{名稱: {數字: [(起始幀, 結束幀), ...]}}，結束幀不含，無手勢是 NONE_LABEL
 EXAMS = {
     "backlit": {  # 背光、拳頭偏小、相機從下往上拍（第一段 zero_one.mp4，已被蓋掉）
         0: [(345, 585), (615, 785), (815, 1235), (1455, 1535)],
@@ -29,6 +29,18 @@ EXAMS = {
     },
     "bright": {  # 光線充足、拳頭填滿框（現在的 zero_one.mp4）
         0: [(2055, 2625), (2715, 2800)],
+    },
+    "digits": {  # 0 到 8 依序比一次（digits.mp4）。6 前段直立、後段橫放
+        NONE_LABEL: [(15, 315)],
+        0: [(385, 682)],
+        1: [(713, 866)],
+        2: [(897, 938)],
+        3: [(969, 986)],
+        4: [(1017, 1611)],
+        5: [(1642, 1701)],
+        6: [(1732, 1802), (1865, 2040)],
+        7: [(2078, 2094)],
+        8: [(2125, 2182)],
     },
 }
 
@@ -61,9 +73,11 @@ def main():
             frames = np.concatenate([np.arange(start, end) for start, end in ranges])
             predicted = predict_classes(session, crops[frames])
             counts = {CLASS_NAMES[k]: int(n) for k, n in zip(*np.unique(predicted, return_counts=True))}
-            accuracy = float(np.mean(predicted == digit))
-            results[exam][str(digit)] = {"frames": len(frames), "accuracy": accuracy, "predicted": counts}
-            print(f"{exam} 的 {digit}（{len(frames)} 幀）：正確率 {accuracy:.3f}  預測 {counts}")
+            target = int(class_indices(digit))
+            accuracy = float(np.mean(predicted == target))
+            results[exam][CLASS_NAMES[target]] = {"frames": len(frames), "accuracy": accuracy,
+                                                  "predicted": counts}
+            print(f"{exam} 的 {CLASS_NAMES[target]}（{len(frames)} 幀）：正確率 {accuracy:.3f}  預測 {counts}")
     (arguments.run_dir / "live_exam.json").write_text(
         json.dumps(results, indent=2, ensure_ascii=False), "utf-8")
 
