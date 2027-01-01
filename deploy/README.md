@@ -2,6 +2,8 @@
 
 把固定框裡的左手影像辨識成數字 0 到 8，框裡沒有手勢時回傳 `None`。遊戲裡用左手比，模型本身左右手都認得。
 
+https://github.com/user-attachments/assets/0e733c3e-b375-47b3-8597-9d5774989b7d
+
 只需要 opencv、numpy、onnxruntime，不需要 torch。
 
 ## 安裝
