@@ -2,6 +2,10 @@
 
 把固定框裡的左手影像辨識成數字 0 到 8，框裡沒有手勢時回報「無」。這是體感遊戲的一部分，模型要在 Raspberry Pi 5 上跟右手模型和遊戲一起跑，所以用的是小模型（MobileNetV3-Small，輸入 128×128）。
 
+
+https://github.com/user-attachments/assets/0e733c3e-b375-47b3-8597-9d5774989b7d
+
+
 - **要串接模型的**：只看 [`deploy/`](deploy/)。這個資料夾可以單獨複製出去用，只需要 opencv、numpy、onnxruntime，說明在 [`deploy/README.md`](deploy/README.md)。
 - **要訓練模型的**：看下面和 [`docs/workflow.md`](docs/workflow.md)。
 
