@@ -12,6 +12,17 @@ pip install -r requirements.txt
 
 需要 Python 3.10 以上。這份只在 Windows PC 上測過，Raspberry Pi 5 還沒測。
 
+在乾淨的虛擬環境裡只裝 `requirements.txt` 測過，版本如下：
+
+| 套件 | 版本 |
+|---|---|
+| Python | 3.10.19 |
+| numpy | 2.2.6 |
+| opencv-python | 5.1.0.95 |
+| onnxruntime | 1.23.2 |
+
+`live.py` 要開視窗，所以裝的必須是 `opencv-python`，不能換成 `opencv-python-headless`。只在程式裡呼叫 `DigitRecognizer`、不開視窗的話，用 headless 版也可以。
+
 ## 先看效果
 
 接上 USB 相機：
@@ -107,3 +118,7 @@ while True:
 | `model.json` | 模型的輸入格式、每個輸出代表的數字 |
 
 換模型時 `model.onnx` 和 `model.json` 會一起換，程式不用改。
+
+## 訓練資料
+
+模型是用 [HaGRIDv2](https://github.com/hukenovs/hagrid) 訓練的。HaGRID 的授權是改過的 Creative Commons 授權，論文寫的是限非商業研究使用，詳細條款見該 repo 的 `license/` 資料夾。

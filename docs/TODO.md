@@ -14,7 +14,9 @@
 ## 還沒定
 
 - 遊戲裡相機和光線的擺法。baseline 在使用者錄的 0 到 8 影片上平均 0.94，弱點是 4 被認成 3（0.79）、0（0.86）、直立的 6 被認成 1（0.86），背光的小拳頭會被認成 1（見 `record/small_hand.md`、`record/deploy_package.md`）。
-- 改善方向還沒定。暗光增強、放寬縮放都試過，會把 4、6、8 改壞（`record/low_light.md`、`record/small_hand.md`）。之後的實驗都要用 `live_exam.py` 的 0 到 8 考題檢查。
+- 改善方向還沒定。暗光增強、放寬縮放都試過，會把 4、6、8 改壞（`record/low_light.md`、`record/small_hand.md`）。之後的實驗都要用 `live_exam.py` 的 0 到 8 考題檢查。候選方向，還沒跟使用者討論：
+  - 不用訓練：6 改成橫放（橫放的 6 baseline 幾乎全對），0 讓拳頭填滿框、光線充足。
+  - 要訓練：提高輸入解析度（128 改 160 或 192），看手指細節會不會比較清楚。或把增強調得比 low_light、small_hand 溫和。
 
 ## 訓練後要檢查的
 

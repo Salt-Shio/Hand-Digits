@@ -1,4 +1,8 @@
 /data/
-/runs/
+/runs/**
+!/runs/**/
+!/runs/*/*/*.json
+!/runs/*/*/*.csv
+!/runs/baseline/20261230-231615/best.pt
 __pycache__/
 *.part

@@ -1,0 +1,112 @@
+{
+  "backlit": {
+    "0": {
+      "frames": 910,
+      "accuracy": 0.4076923076923077,
+      "predicted": {
+        "0": 371,
+        "1": 437,
+        "5": 2,
+        "7": 11,
+        "none": 89
+      }
+    },
+    "1": {
+      "frames": 130,
+      "accuracy": 1.0,
+      "predicted": {
+        "1": 130
+      }
+    }
+  },
+  "bright": {
+    "0": {
+      "frames": 655,
+      "accuracy": 0.9877862595419847,
+      "predicted": {
+        "0": 647,
+        "1": 7,
+        "none": 1
+      }
+    }
+  },
+  "digits": {
+    "none": {
+      "frames": 300,
+      "accuracy": 0.9933333333333333,
+      "predicted": {
+        "0": 2,
+        "none": 298
+      }
+    },
+    "0": {
+      "frames": 297,
+      "accuracy": 0.8585858585858586,
+      "predicted": {
+        "0": 255,
+        "1": 30,
+        "none": 12
+      }
+    },
+    "1": {
+      "frames": 153,
+      "accuracy": 0.9215686274509803,
+      "predicted": {
+        "1": 141,
+        "none": 12
+      }
+    },
+    "2": {
+      "frames": 41,
+      "accuracy": 1.0,
+      "predicted": {
+        "2": 41
+      }
+    },
+    "3": {
+      "frames": 17,
+      "accuracy": 1.0,
+      "predicted": {
+        "3": 17
+      }
+    },
+    "4": {
+      "frames": 594,
+      "accuracy": 0.7929292929292929,
+      "predicted": {
+        "3": 123,
+        "4": 471
+      }
+    },
+    "5": {
+      "frames": 59,
+      "accuracy": 1.0,
+      "predicted": {
+        "5": 59
+      }
+    },
+    "6": {
+      "frames": 245,
+      "accuracy": 0.8612244897959184,
+      "predicted": {
+        "1": 30,
+        "6": 211,
+        "none": 4
+      }
+    },
+    "7": {
+      "frames": 16,
+      "accuracy": 1.0,
+      "predicted": {
+        "7": 16
+      }
+    },
+    "8": {
+      "frames": 57,
+      "accuracy": 1.0,
+      "predicted": {
+        "8": 57
+      }
+    }
+  }
+}

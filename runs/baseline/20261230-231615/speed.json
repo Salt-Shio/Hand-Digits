@@ -1,0 +1,12 @@
+{
+  "input_size": 128,
+  "parameters": 1528106,
+  "macs": 20784952,
+  "onnx_bytes": 6415566,
+  "onnx_max_abs_diff": 1.9073486328125e-06,
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "cpu_single_thread_ms": {
+    "median": 0.7516499972552992,
+    "p95": 0.9303100039687706
+  }
+}

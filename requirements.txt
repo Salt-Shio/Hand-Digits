@@ -1,0 +1,10 @@
+# 訓練端用。torch、torchvision 要先照 https://pytorch.org 依顯卡的 CUDA 版本另外裝。
+# 部署端只需要 deploy/requirements.txt。
+numpy>=2.2
+opencv-python>=4.13
+matplotlib>=3.10
+onnxruntime>=1.23
+onnx>=1.21
+onnxscript>=0.7
+ultralytics-thop>=2.0
+ipykernel>=7.2
