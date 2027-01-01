@@ -6,3 +6,4 @@
 !/runs/baseline/20261230-231615/best.pt
 __pycache__/
 *.part
+*.mp4
