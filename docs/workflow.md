@@ -69,15 +69,16 @@ record 的固定段落，量過好幾次就一次一個 `##`，由舊到新：
 |---|---|---|
 | `hand_digits/` | 程式。共用的放這層，例如類別對應 `gestures.py` | 是 |
 | `hand_digits/data/` | 資料：下載、整理樣本清單、從照片裁視窗、資料增強、預覽 | 是 |
-| `hand_digits/train/` | 模型、訓練、評估、匯出 ONNX 與量速度 | 是 |
+| `hand_digits/train/` | 模型、訓練、評估、匯出 ONNX 與量速度、用相機錄影考試（`live_exam.py`） | 是 |
 | `deploy/` | 部署包，整包交給組員串接：辨識介面、相機即時辨識、模型檔。只用 opencv、numpy、onnxruntime，不 import `hand_digits` | 是，模型檔也進 |
 | `eda/` | 看資料用的 notebook，呼叫 `hand_digits` 的函式，不另外寫一套 | 是 |
 | `data/hagrid/` | `download.py` 下載的 HaGRIDv2 照片和標註 | 否 |
 | `data/samples/` | `prepare.py` 產生的樣本清單：照片路徑、視窗中心與邊長、標籤。不存像素 | 否 |
+| `data/live/` | `live.py --record` 錄的影片和裁好的框內畫面（`{考題}_crops.npy`），只拿來考試，不拿來訓練 | 否 |
 | `runs/` | 訓練和評估的輸出，一次執行一個資料夾，裡面存一份當次的設定 | 否 |
 
 - 新功能對不上現有的資料夾時，再在 `hand_digits/` 底下開一個。
-- 一次訓練的流程：`python -m hand_digits.train.train --experiment {實驗}`，再對產生的 `runs/{實驗}/{時間}/` 跑 `hand_digits.train.evaluate` 和 `hand_digits.train.export`。要換部署包的模型，export 加 `--publish`。
+- 一次訓練的流程：`python -m hand_digits.train.train --experiment {實驗}`，再對產生的 `runs/{實驗}/{時間}/` 跑 `hand_digits.train.evaluate`、`hand_digits.train.export`、`hand_digits.train.live_exam`。要換部署包的模型，export 加 `--publish`。
 - 執行環境：conda 環境 `yolo`（`D:\miniconda3\envs\yolo\python.exe`）。notebook 的 kernel 也選它。
 - 從專案根目錄用 `-m` 執行，例如 `python -m hand_digits.data.prepare`。
 - `data/`、`runs/` 不進 git，要留的數字一定寫進 record。
